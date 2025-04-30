@@ -38,7 +38,7 @@ ALLOWED_HOSTS = ['*']
 # Application definition
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://resell-shop-production.up.railway.app",
+    "e-shop-production-5209.up.railway.app",
     ]
 
 
