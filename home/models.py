@@ -45,7 +45,7 @@ class User(AbstractBaseUser,PermissionsMixin):
     phone = models.CharField(max_length = 10,blank=True,default="")
 
     is_staff = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['phone', 'first_name']

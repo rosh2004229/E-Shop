@@ -7,28 +7,85 @@ from django.contrib.auth import authenticate,login,logout
 from django.contrib.auth.decorators import login_required
 from .form import ProductForm
 # Create your views here.
+
+
 category_list = Category.objects.all()
+
+@login_required
+def user_info(request):
+    user = request.user
+    address = Address.objects.filter(user=user).first()  # assuming one address per user
+
+    if request.method == "POST":
+        # Update user fields
+        user.first_name = request.POST.get('first_name')
+        user.last_name = request.POST.get('last_name')
+        user.phone = request.POST.get('phone')
+        user.save()
+
+        # Update or create address
+        locality = request.POST.get('user_locality')
+        state = request.POST.get('user_state')
+        city = request.POST.get('user_city')
+        postal_code = request.POST.get('user_postal_code')
+
+        if address:
+            address.locality = locality
+            address.state = state
+            address.city = city
+            address.postal_code = postal_code
+            address.save()
+        elif locality and state and city and postal_code:
+            Address.objects.create(
+                user=user,
+                locality=locality,
+                state=state,
+                city=city,
+                postal_code=postal_code
+            )
+
+        return redirect('user_info')  # reload the page after update
+
+    context = {
+        'first_name': user.first_name,
+        'last_name': user.last_name,
+        'email': user.email,
+        'phone': user.phone,
+        'last_login': user.last_login,
+        'address': address,
+    }
+    return render(request, 'home/profile_page.html', context)
+
+
 def sign_up(request):
     if request.method == "POST":
-        first_name=request.POST.get('first_name')
+        first_name = request.POST.get('first_name')
         last_name = request.POST.get('last_name')
         phone = request.POST.get('phone')
         email = request.POST.get('email')
         password = request.POST.get('password')
-        user = User(email=email, phone = phone, first_name=first_name,last_name=last_name,password=password)
+
+        user = User(email=email, phone=phone, first_name=first_name, last_name=last_name)
+        user.set_password(password)  # Use set_password to hash the password
         user.save()
         
-        locality=request.POST.get('user_locality')
+        locality = request.POST.get('user_locality')
         state = request.POST.get('user_state')
         city = request.POST.get('user_city')
         postal_code = request.POST.get('user_postal_code')  
+
         if locality and state and city and postal_code:
-            address = Address(locality=locality,state=state,city=city,postal_code=postal_code,user=user)
-            address.save()
+            Address.objects.create(
+                locality=locality,
+                state=state,
+                city=city,
+                postal_code=postal_code,
+                user=user
+            )
 
         return redirect("/shop")
 
-    return render(request,"home/signup.html" )
+    return render(request, "home/signup.html")
 
 
 def index(request):
@@ -45,22 +102,22 @@ def index(request):
 
 def login_view(request):
     if request.method == "POST":
-        email=request.POST.get('email')
-        password = request.POST.get('password')
+        email = request.POST.get('email').strip()
+        password = request.POST.get('password').strip()
+        user = authenticate(request, email=email, password=password)
 
-        user = authenticate(request,email=email ,password=password)
-        
-        if user is not None:  
-            login(request,user)
-            if user.is_staff & user.is_superuser:
-                return redirect("/admin")
+        if user is not None:
+            login(request, user)
+            if user.is_staff and user.is_superuser:
+                return redirect("/admin")  # Redirect to admin page for superusers
             else:
-                return redirect("/")
-            
-        else:       
-            return render(request,"home/login.html" )
+                return redirect("/")  # Redirect to homepage or another page for regular users
+        else:
+            # If authentication fails
+            print("Error: Invalid credentials")
+            return render(request, "home/login.html", {"error": "Invalid credentials"})
 
-    return render(request,"home/login.html" ) # Return an 'invalid login' error message.
+    return render(request, "home/login.html")
 
 @login_required(login_url="/login")
 def logout_view(request):
