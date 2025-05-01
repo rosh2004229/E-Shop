@@ -91,18 +91,24 @@ def rate_product(request,product_slug):
 
     return redirect(f"/shop/view/{product_slug}")
 
+from django.shortcuts import redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+
 @login_required(login_url="/login")
-def add_to_cart(request,product_slug):
-    product = Product.objects.get(slug=product_slug)
-    cart_item = Cart.objects.filter(user=request.user, product=product)
-    quantity = request.GET.get("quantity")
-    if(cart_item):
-        cart_item[0].quantity = quantity
-        cart_item[0].save()
-    else:
-        new_cart_item = Cart(user=request.user,product=product,quantity=quantity)
-        new_cart_item.save()
-    
+def add_to_cart(request, product_slug):
+    product = get_object_or_404(Product, slug=product_slug)
+
+    try:
+        quantity = int(request.GET.get("quantity", 1))
+        if quantity < 1:
+            quantity = 1
+    except (ValueError, TypeError):
+        quantity = 1
+
+    cart_item, created = Cart.objects.get_or_create(user=request.user, product=product)
+    cart_item.quantity = quantity
+    cart_item.save()
+
     return redirect(f"/shop/view/{product_slug}")
 
 
