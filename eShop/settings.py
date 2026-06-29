@@ -88,23 +88,25 @@ WSGI_APPLICATION = 'eShop.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': url.path[1:],  # The name of the database
-        'USER': url.username,  # The database username
-        'PASSWORD': url.password,  # The password
-        'HOST': url.hostname,  # The hostname
-        'PORT': url.port,  # The port
-    }
-}
+# now your deployment will not work
 
 # DATABASES = {
 #     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': url.path[1:],  # The name of the database
+#         'USER': url.username,  # The database username
+#         'PASSWORD': url.password,  # The password
+#         'HOST': url.hostname,  # The hostname
+#         'PORT': url.port,  # The port
 #     }
 # }
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+}
 
 
 # Password validation
